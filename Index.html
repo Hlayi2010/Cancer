@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Breast Cancer Risk Learning Simulator</title>
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:#0e1a2b;
+color:white;
+overflow-x:hidden;
+}
+
+/* ===== ANIMATED BACKGROUND ===== */
+.landing{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:20px;
+position:relative;
+background:linear-gradient(-45deg,#0e1a2b,#1b2d4a,#162b45,#0e1a2b);
+background-size:400% 400%;
+animation:gradientMove 10s ease infinite;
+}
+
+@keyframes gradientMove{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+/* Floating particles */
+.particle{
+position:absolute;
+width:6px;
+height:6px;
+background:#ff4da6;
+border-radius:50%;
+opacity:0.4;
+animation:float 8s linear infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh);}
+100%{transform:translateY(-10vh);}
+}
+
+/* Content */
+.landing h1{
+font-size:44px;
+color:#ff4da6;
+margin-bottom:10px;
+z-index:2;
+}
+
+.landing h2{
+font-weight:300;
+color:#ddd;
+margin-top:0;
+z-index:2;
+}
+
+.landing p{
+max-width:650px;
+color:#ccc;
+line-height:1.6;
+z-index:2;
+}
+
+.features{
+display:flex;
+gap:20px;
+margin-top:30px;
+flex-wrap:wrap;
+justify-content:center;
+z-index:2;
+}
+
+.feature{
+background:rgba(19,35,58,0.9);
+padding:15px 20px;
+border-radius:12px;
+width:220px;
+box-shadow:0 0 15px rgba(0,0,0,0.4);
+font-size:14px;
+}
+
+.feature strong{
+color:#ff4da6;
+display:block;
+margin-bottom:5px;
+}
+
+.start-btn{
+margin-top:35px;
+padding:14px 35px;
+border:none;
+border-radius:40px;
+background:#ff4da6;
+color:white;
+font-size:17px;
+cursor:pointer;
+transition:0.3s;
+z-index:2;
+}
+
+.start-btn:hover{
+background:#ff1f8f;
+transform:scale(1.07);
+}
+
+/* ===== DASHBOARD ===== */
+.dashboard{
+display:none;
+padding:20px;
+max-width:1000px;
+margin:auto;
+animation:fadeIn 0.6s ease forwards;
+}
+
+@keyframes fadeIn{
+from{opacity:0; transform:translateY(20px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+.container{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.card{
+background:#13233a;
+padding:20px;
+border-radius:12px;
+box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+.card h3{
+color:#ff4da6;
+margin-top:0;
+}
+
+label{
+display:block;
+margin-top:10px;
+}
+
+select{
+width:100%;
+padding:8px;
+margin-top:5px;
+border:none;
+border-radius:6px;
+background:#1c3553;
+color:white;
+}
+
+button{
+width:100%;
+padding:10px;
+margin-top:15px;
+border:none;
+border-radius:6px;
+background:#ff4da6;
+color:white;
+cursor:pointer;
+}
+
+.gauge-container{
+margin-top:10px;
+height:18px;
+background:#0b1626;
+border-radius:10px;
+overflow:hidden;
+}
+
+.gauge{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#00c853,#ffeb3b,#ff1744);
+transition:0.8s;
+}
+
+.result-box{
+margin-top:15px;
+padding:12px;
+background:#1c3553;
+border-radius:8px;
+}
+
+.high{
+background:#8b0000;
+padding:10px;
+border-radius:6px;
+margin-top:10px;
+}
+
+.low{
+background:#1b5e20;
+padding:10px;
+border-radius:6px;
+margin-top:10px;
+}
+
+.footer{
+text-align:center;
+font-size:12px;
+margin-top:25px;
+color:#bbb;
+}
+</style>
+</head>
+<body>
+
+<!-- Floating particles -->
+<script>
+for(let i=0;i<20;i++){
+let p=document.createElement("div");
+p.className="particle";
+p.style.left=Math.random()*100+"%";
+p.style.animationDuration=(6+Math.random()*5)+"s";
+document.body.appendChild(p);
+}
+</script>
+
+<!-- LANDING -->
+<div class="landing" id="landing">
+<h1>🎗️ AI Breast Cancer Risk Simulator</h1>
+<h2>Interactive Machine Learning Demonstration</h2>
+
+<p>
+Learn how logistic regression calculates probability using weighted inputs.
+This educational tool demonstrates how AI models combine indicators
+to estimate risk probability.
+</p>
+
+<div class="features">
+<div class="feature">
+<strong>🧠 Machine Learning</strong>
+Logistic regression probability model.
+</div>
+
+<div class="feature">
+<strong>📊 Risk Visualization</strong>
+Interactive probability gauge.
+</div>
+
+<div class="feature">
+<strong>🎓 Educational Only</strong>
+Not a diagnostic system.
+</div>
+</div>
+
+<button class="start-btn" onclick="startSimulation()">Start Simulation</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+
+<div class="container">
+
+<div class="card">
+<h3>Input Indicators</h3>
+
+<label>Lump detected?</label>
+<select id="lump"><option value="0">No</option><option value="1">Yes</option></select>
+
+<label>Growing lump?</label>
+<select id="growth"><option value="0">No</option><option value="1">Yes</option></select>
+
+<label>Lump >2cm?</label>
+<select id="size"><option value="0">No</option><option value="1">Yes</option></select>
+
+<label>Skin changes?</label>
+<select id="skin"><option value="0">No</option><option value="1">Yes</option></select>
+
+<label>Lymph nodes swollen?</label>
+<select id="lymph"><option value="0">No</option><option value="1">Yes</option></select>
+
+<label>Family history?</label>
+<select id="family"><option value="0">No</option><option value="1">Yes</option></select>
+
+<button onclick="predict()">Calculate Probability</button>
+</div>
+
+<div class="card">
+<h3>Model Output</h3>
+
+<div class="result-box">
+<b>Predicted Probability:</b>
+<span id="probText">0%</span>
+
+<div class="gauge-container">
+<div class="gauge" id="gaugeBar"></div>
+</div>
+
+<div id="adviceMessage"></div>
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+⚠️ Educational simulation only. Not a medical diagnosis.
+</div>
+
+</div>
+
+<script>
+function startSimulation(){
+document.getElementById("landing").style.display="none";
+document.getElementById("dashboard").style.display="block";
+}
+
+function sigmoid(z){
+return 1/(1+Math.exp(-z));
+}
+
+function predict(){
+let inputs=[
+lump.value,growth.value,size.value,
+skin.value,lymph.value,family.value
+].map(Number);
+
+let weights=[2.2,1.8,1.7,1.5,2.0,1.4];
+let bias=-3;
+let z=bias;
+
+for(let i=0;i<inputs.length;i++){
+z+=inputs[i]*weights[i];
+}
+
+let probability=sigmoid(z);
+let percentage=(probability*100).toFixed(1);
+
+document.getElementById("probText").innerText=percentage+"%";
+document.getElementById("gaugeBar").style.width=percentage+"%";
+
+let advice=document.getElementById("adviceMessage");
+
+if(percentage>50){
+advice.innerHTML=
+"<div class='high'>⚠️ Probability above 50%. This may indicate a higher likelihood of a malignant tumour. Please consult a healthcare professional.</div>";
+}else{
+advice.innerHTML=
+"<div class='low'>Probability below 50%. Lower likelihood based on selected indicators.</div>";
+}
+}
+</script>
+
+</body>
